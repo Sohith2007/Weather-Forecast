@@ -1,6 +1,6 @@
 # Weather Forecast Dashboard
 
-React app that fetches current and historical weather from WeatherAPI MCP, now with backend-powered login and registration.
+React app that fetches current and historical weather from WeatherAPI MCP, now with Supabase-powered login and registration.
 
 ## Setup
 
@@ -14,36 +14,66 @@ npm install
 
 ```env
 VITE_WEATHERAPI_MCP_KEY=your_weatherapi_key
-VITE_AUTH_API_BASE_URL=http://localhost:4000/api/auth
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-3. Start auth backend (new terminal):
+3. In your Supabase project, make sure Email auth is enabled.
 
-```bash
-npm run dev:auth
-```
+4. If you want immediate login after registration, disable email confirmation in Supabase Auth settings.
 
-4. Start Vite frontend (another terminal):
+5. Start Vite frontend:
 
 ```bash
 npm run dev
 ```
 
-## Auth API
+## Deployment
 
-Auth server runs at `http://localhost:4000`.
+This app is ready to deploy as a frontend-only project with Supabase handling authentication.
 
-- `GET /api/health`
-- `POST /api/auth/register`
-	- body: `{ name, email, password, confirmPassword }`
-- `POST /api/auth/login`
-	- body: `{ email, password }`
+### Required environment variables
 
-Registered users are persisted in `auth-server/data/users.json`.
+Set these in your hosting platform, such as Vercel, Netlify, or similar:
+
+```env
+VITE_WEATHERAPI_MCP_KEY=your_weatherapi_key
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
+
+### Supabase settings
+
+- Enable Email auth in the Supabase dashboard.
+- Add your deployed site URL to the Supabase allowed redirect/origin settings.
+- If you want users to log in immediately after registration, disable email confirmation.
+
+### Typical deploy flow
+
+1. Push the repo to GitHub.
+2. Import the repo into your host.
+3. Add the environment variables above.
+4. Run the production build command: `npm run build`.
+5. Set the publish/output directory to `dist`.
+
+### Notes for deployment
+
+- The old custom auth server has been removed; there is no backend process to deploy.
+- Weather data still depends on your WeatherAPI plan and key permissions.
+- If you change your Supabase project URL later, update both the host environment variables and the Supabase redirect settings.
+
+## Supabase Auth
+
+The app uses `@supabase/supabase-js` directly in the browser for login and registration.
+
+- Registration stores the display name in `user_metadata.name`.
+- Login uses Supabase email/password auth.
+- Session state is managed by Supabase and restored on refresh.
 
 ## Features
 
 - Login and registration flow (name, email, password, confirm password)
+- Supabase auth integration with session persistence
 - Protected weather route (`/weather`)
 - Redirect unauthenticated users to `/login`
 - Automatic weather lookup using browser geolocation on load
@@ -58,4 +88,4 @@ Registered users are persisted in `auth-server/data/users.json`.
 
 - Historical endpoint availability depends on your WeatherAPI plan.
 - If historical data is unavailable for your key, the app still shows current weather and handles the error gracefully.
-- This auth backend is minimal and intended for local/project use.
+- The app is now Supabase-only for authentication.

@@ -1,28 +1,36 @@
-const AUTH_BASE_URL =
-  import.meta.env.VITE_AUTH_API_BASE_URL ||
-  'http://localhost:4000/api/auth';
+import { supabase } from './supabaseClient';
 
-async function sendRequest(path, payload) {
-  const response = await fetch(`${AUTH_BASE_URL}${path}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
+function toAuthError(error) {
+  return new Error(error?.message || 'Authentication request failed.');
+}
+
+export async function registerUser(payload) {
+  const { data, error } = await supabase.auth.signUp({
+    email: payload.email,
+    password: payload.password,
+    options: {
+      data: {
+        name: payload.name,
+      },
     },
-    body: JSON.stringify(payload),
   });
 
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(data.message || 'Authentication request failed.');
+  if (error) {
+    throw toAuthError(error);
   }
 
   return data;
 }
 
-export function registerUser(payload) {
-  return sendRequest('/register', payload);
-}
+export async function loginUser(payload) {
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: payload.email,
+    password: payload.password,
+  });
 
-export function loginUser(payload) {
-  return sendRequest('/login', payload);
+  if (error) {
+    throw toAuthError(error);
+  }
+
+  return data;
 }

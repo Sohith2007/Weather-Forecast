@@ -13,15 +13,23 @@ function Registration() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
+    setNotice('');
     setLoading(true);
 
     try {
-      await register({ name, email, password, confirmPassword });
-      navigate('/weather', { replace: true });
+      const result = await register({ name, email, password, confirmPassword });
+
+      if (result?.session) {
+        navigate('/weather', { replace: true });
+        return;
+      }
+
+      setNotice('Registration succeeded. Check your email to confirm the account, then log in.');
     } catch (registerError) {
       setError(registerError.message || 'Unable to register right now.');
     } finally {
@@ -78,6 +86,7 @@ function Registration() {
           />
 
           {error ? <p className="auth-error">{error}</p> : null}
+          {notice ? <p className="auth-notice">{notice}</p> : null}
 
           <button type="submit" disabled={loading}>
             {loading ? 'Creating Account...' : 'Register'}

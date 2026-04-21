@@ -5,7 +5,11 @@ import Registration from './pages/Registration';
 import WeatherDashboard from './pages/WeatherDashboard';
 
 function ProtectedRoute({ children }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
+  if (isLoading) {
+    return null;
+  }
+
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
@@ -14,7 +18,11 @@ function ProtectedRoute({ children }) {
 }
 
 function PublicRoute({ children }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
+  if (isLoading) {
+    return null;
+  }
+
   if (isAuthenticated) {
     return <Navigate to="/weather" replace />;
   }
@@ -23,7 +31,11 @@ function PublicRoute({ children }) {
 }
 
 function RootRedirect() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
+  if (isLoading) {
+    return null;
+  }
+
   return <Navigate to={isAuthenticated ? '/weather' : '/login'} replace />;
 }
 

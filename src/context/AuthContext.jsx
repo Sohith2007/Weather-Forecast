@@ -1,53 +1,75 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { loginUser, registerUser } from '../services/authService';
+import { supabase } from '../services/supabaseClient';
 import { AuthContext } from './authContextObject';
 
-const SESSION_KEY = 'weather_auth_session';
-
-function getStoredSession() {
-  try {
-    const value = localStorage.getItem(SESSION_KEY);
-    return value ? JSON.parse(value) : null;
-  } catch {
-    return null;
-  }
-}
-
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(() => getStoredSession());
+  const [session, setSession] = useState(null);
+  const [initializing, setInitializing] = useState(true);
 
-  function persistSession(nextSession) {
-    setSession(nextSession);
+  useEffect(() => {
+    let active = true;
 
-    if (nextSession) {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(nextSession));
-      return;
+    async function loadSession() {
+      const { data } = await supabase.auth.getSession();
+
+      if (active) {
+        setSession(data.session ?? null);
+        setInitializing(false);
+      }
     }
 
-    localStorage.removeItem(SESSION_KEY);
+    loadSession();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession ?? null);
+      setInitializing(false);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  function normalizeSession(authResult) {
+    if (authResult?.session) {
+      setSession(authResult.session);
+    }
+
+    return authResult;
   }
 
   async function register(payload) {
     const result = await registerUser(payload);
-    persistSession(result);
-    return result;
+    return normalizeSession(result);
   }
 
   async function login(payload) {
     const result = await loginUser(payload);
-    persistSession(result);
-    return result;
+    return normalizeSession(result);
   }
 
   function logout() {
-    persistSession(null);
+    return supabase.auth.signOut();
   }
+
+  const user = session?.user
+    ? {
+        id: session.user.id,
+        email: session.user.email,
+        name: session.user.user_metadata?.name || session.user.email,
+      }
+    : null;
 
   const value = {
     session,
-    user: session?.user || null,
-    token: session?.token || null,
-    isAuthenticated: Boolean(session?.token),
+    user,
+    token: session?.access_token || null,
+    isAuthenticated: Boolean(session?.access_token),
+    isLoading: initializing,
     register,
     login,
     logout,

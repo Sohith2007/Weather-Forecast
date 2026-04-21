@@ -7,15 +7,6 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 export default defineConfig([
   globalIgnores(['dist']),
   {
-    files: ['auth-server/**/*.js'],
-    extends: [js.configs.recommended],
-    languageOptions: {
-      ecmaVersion: 2020,
-      sourceType: 'script',
-      globals: globals.node,
-    },
-  },
-  {
     files: ['src/**/*.{js,jsx}'],
     extends: [
       js.configs.recommended,
